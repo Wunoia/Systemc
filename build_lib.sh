@@ -16,14 +16,16 @@ AR=/c/msys64/ucrt64/bin/ar.exe
 SC_INC=/c/systemc/include
 
 mkdir -p "$OBJ"
-INC="-I$SC_INC -I$SRC -I$SPI"
-FLAGS="-std=c++17 -O2 -DSC_ALLOW_DEPRECATED_IEEE_API $INC"
+# 用数组保存编译参数：仓库路径可能含空格（如 "systemc bridge with qemu"），
+# 字符串展开会被拆成多个参数导致 -I 路径失效。SPI 头文件在 src/spi/headfile/。
+FLAGS=(-std=c++17 -O2 -DSC_ALLOW_DEPRECATED_IEEE_API
+       -I"$SC_INC" -I"$SRC" -I"$SPI" -I"$SPI/headfile")
 
 compile() {
     local f="$1"
     local o="$OBJ/$(basename "${f%.cpp}").o"
     echo "  CXX $f"
-    "$CXX" $FLAGS -c "$f" -o "$o"
+    "$CXX" "${FLAGS[@]}" -c "$f" -o "$o"
 }
 
 echo "[1/3] 编译 SystemC 侧所有 .cpp"
